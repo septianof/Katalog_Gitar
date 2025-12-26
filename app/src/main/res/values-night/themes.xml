@@ -1,5 +1,5 @@
 <resources>
-    <style name="Theme.GuitarCatalog" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.KatalogGitar" parent="Theme.Material3.DayNight.NoActionBar">
 
         <!-- Background global -->
         <item name="android:colorBackground">@color/bg_primary</item>
@@ -10,6 +10,13 @@
 
         <!-- Brand -->
         <item name="colorPrimary">@color/accent</item>
+
+    </style>
+
+    <style name="Theme.App.SplashScreen" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/bg_primary</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.KatalogGitar</item>
 
     </style>
 </resources>
