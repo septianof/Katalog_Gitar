@@ -6,6 +6,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import android.widget.EditText
+import android.widget.TextView
+import android.widget.Button
+import android.view.View
+import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -17,6 +22,44 @@ class MainActivity : AppCompatActivity() {
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
+        }
+
+        // Inisialisasi View
+        val etUsername = findViewById<EditText>(R.id.etUsername)
+        val etPassword = findViewById<EditText>(R.id.etPassword)
+        val btnLogin = findViewById<Button>(R.id.btnLogin)
+        val tvErrorUsername = findViewById<TextView>(R.id.tvErrorUsername)
+        val tvErrorPassword = findViewById<TextView>(R.id.tvErrorPassword)
+
+        // Logic Tombol Login
+        btnLogin.setOnClickListener {
+            val username = etUsername.text.toString().trim()
+            val password = etPassword.text.toString().trim()
+            var isValid = true
+
+            // Validasi Username
+            if (username.isEmpty()) {
+                etUsername.setBackgroundResource(R.drawable.bg_input_error)
+                tvErrorUsername.visibility = View.VISIBLE
+                isValid = false
+            } else {
+                etUsername.setBackgroundResource(R.drawable.bg_input_normal)
+                tvErrorUsername.visibility = View.GONE
+            }
+
+            // Validasi Password
+            if (password.isEmpty()) {
+                etPassword.setBackgroundResource(R.drawable.bg_input_error)
+                tvErrorPassword.visibility = View.VISIBLE
+                isValid = false
+            } else {
+                etPassword.setBackgroundResource(R.drawable.bg_input_normal)
+                tvErrorPassword.visibility = View.GONE
+            }
+
+            if (isValid) {
+                // TODO: Lanjut ke halaman berikutnya (Logic Backend)
+            }
         }
     }
 }
