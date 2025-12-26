@@ -10,7 +10,10 @@ import android.widget.EditText
 import android.widget.TextView
 import android.widget.Button
 import android.view.View
-import androidx.core.content.ContextCompat
+import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
+import com.universitaskuningan.katalog_gitar.data.UserRepository
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -58,7 +61,25 @@ class MainActivity : AppCompatActivity() {
             }
 
             if (isValid) {
-                // TODO: Lanjut ke halaman berikutnya (Logic Backend)
+                // Logic Login Room
+                val repository = UserRepository(this)
+                lifecycleScope.launch {
+                    val user = repository.login(username, password)
+                    if (user == null) {
+                        Toast.makeText(
+                            this@MainActivity,
+                            "Username atau password salah!",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    } else {
+                        Toast.makeText(
+                            this@MainActivity,
+                            "Login berhasil sebagai ${user.role}!",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        // TODO: Navigasi ke halaman sesuai role
+                    }
+                }
             }
         }
     }
