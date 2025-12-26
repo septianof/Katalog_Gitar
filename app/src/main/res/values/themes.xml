@@ -1,9 +1,15 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.Katalog_gitar" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
-    </style>
+<resources>
+    <style name="Theme.GuitarCatalog" parent="Theme.Material3.DayNight.NoActionBar">
 
-    <style name="Theme.Katalog_gitar" parent="Base.Theme.Katalog_gitar" />
+        <!-- Background global -->
+        <item name="android:colorBackground">@color/bg_primary</item>
+
+        <!-- Text -->
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+
+        <!-- Brand -->
+        <item name="colorPrimary">@color/accent</item>
+
+    </style>
 </resources>
