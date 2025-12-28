@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!--
-         Menggambar ulang logo splash screen supaya ukurannya sesuai
-         dengan yang diinginkan pada tema splash screen
-    -->
     <item
         android:width="96dp"
         android:height="96dp"
