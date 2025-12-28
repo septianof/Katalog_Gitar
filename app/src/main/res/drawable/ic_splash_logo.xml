@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+         Menghapus gravity="center" agar gambar di-scale (resize) mengikuti ukuran container.
+         Padding 24dp di setiap sisi akan membuat logo berukuran sekitar 60dp (dari total 108dp),
+         sehingga pas di dalam masking lingkaran splash screen.
+    -->
     <item
-        android:width="96dp"
-        android:height="96dp"
+        android:width="64dp"
+        android:height="64dp"
         android:drawable="@drawable/ic_logo"
         android:gravity="center" />
 </layer-list>

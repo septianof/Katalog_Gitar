@@ -3,4 +3,3 @@
     <solid android:color="@color/accent" />
     <corners android:radius="8dp" />
 </shape>
-

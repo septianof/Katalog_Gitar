@@ -76,7 +76,8 @@ class LoginActivity : AppCompatActivity() {
 
             if (isValid) {
                 // Logic Login Room
-                val repository = UserRepository(this)
+                val database = com.universitaskuningan.katalog_gitar.data.AppDatabase.getDatabase(this@LoginActivity)
+                val repository = UserRepository(database.userDao())
                 lifecycleScope.launch {
                     val user = repository.login(username, password)
                     if (user == null) {

@@ -3,4 +3,3 @@
     <solid android:color="@color/card_primary" />
     <corners android:radius="8dp" />
 </shape>
-

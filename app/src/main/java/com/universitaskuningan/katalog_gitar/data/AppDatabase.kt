@@ -10,9 +10,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.security.MessageDigest
 
-@Database(entities = [UserEntity::class], version = 2, exportSchema = false)
+@Database(entities = [UserEntity::class, CategoryEntity::class, GuitarEntity::class], version = 3, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
+    abstract fun categoryDao(): CategoryDao
+    abstract fun guitarDao(): GuitarDao
 
     companion object {
         @Volatile
@@ -29,15 +31,28 @@ abstract class AppDatabase : RoomDatabase() {
                 .addCallback(object : Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         super.onCreate(db)
-                        // Seed data owner default
+                        // Seed data
                         CoroutineScope(Dispatchers.IO).launch {
-                            getDatabase(context).userDao().insertUser(
+                            val database = getDatabase(context)
+
+                            // Seed user owner default
+                            database.userDao().insertUser(
                                 UserEntity(
                                     username = "owner",
                                     name = "Septiano Ferdiansyah",
                                     password = hashPassword("owner123"),
                                     role = "owner",
                                     avatar = null
+                                )
+                            )
+
+                            // Seed categories default
+                            database.categoryDao().insertCategories(
+                                listOf(
+                                    CategoryEntity(name = "Gitar Akustik"),
+                                    CategoryEntity(name = "Gitar Elektrik"),
+                                    CategoryEntity(name = "Gitar Klasik"),
+                                    CategoryEntity(name = "Gitar Bass")
                                 )
                             )
                         }

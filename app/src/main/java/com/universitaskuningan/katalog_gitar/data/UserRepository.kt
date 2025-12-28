@@ -1,29 +1,26 @@
 package com.universitaskuningan.katalog_gitar.data
 
-import android.content.Context
-import com.universitaskuningan.katalog_gitar.data.AppDatabase.Companion.hashPassword
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+class UserRepository(private val userDao: UserDao) {
 
-class UserRepository(context: Context) {
-    private val userDao = AppDatabase.getDatabase(context).userDao()
-
-    suspend fun login(username: String, password: String): UserEntity? {
-        return withContext(Dispatchers.IO) {
-            val user = userDao.getUserByUsername(username)
-            if (user != null && user.password == hashPassword(password)) {
-                user
-            } else {
-                null
-            }
-        }
+    suspend fun getUserByUsername(username: String): UserEntity? {
+        return userDao.getUserByUsername(username)
     }
 
-    suspend fun getUserCount(): Int = withContext(Dispatchers.IO) {
-        userDao.getUserCount()
-    }
-
-    suspend fun insertUser(user: UserEntity) = withContext(Dispatchers.IO) {
+    suspend fun insertUser(user: UserEntity) {
         userDao.insertUser(user)
     }
+
+    suspend fun getUserCount(): Int {
+        return userDao.getUserCount()
+    }
+
+    suspend fun login(username: String, password: String): UserEntity? {
+        val user = userDao.getUserByUsername(username)
+        return if (user != null && user.password == AppDatabase.hashPassword(password)) {
+            user
+        } else {
+            null
+        }
+    }
 }
+
