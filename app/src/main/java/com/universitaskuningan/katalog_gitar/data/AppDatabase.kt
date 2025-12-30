@@ -51,10 +51,10 @@ abstract class AppDatabase : RoomDatabase() {
                             // Seed categories default
                             database.categoryDao().insertCategories(
                                 listOf(
-                                    CategoryEntity(name = "Gitar Akustik"),
-                                    CategoryEntity(name = "Gitar Elektrik"),
-                                    CategoryEntity(name = "Gitar Klasik"),
-                                    CategoryEntity(name = "Gitar Bass")
+                                    CategoryEntity(name = "Akustik"),
+                                    CategoryEntity(name = "Elektrik"),
+                                    CategoryEntity(name = "Klasik"),
+                                    CategoryEntity(name = "Bass")
                                 )
                             )
 

@@ -9,7 +9,7 @@ import androidx.room.Update
 
 @Dao
 interface GuitarDao {
-    @Query("SELECT * FROM guitars ORDER BY name ASC")
+    @Query("SELECT * FROM guitars ORDER BY id ASC")
     suspend fun getAllGuitars(): List<GuitarEntity>
 
     @Query("SELECT * FROM guitars WHERE id = :id")

@@ -9,7 +9,7 @@ import androidx.room.Update
 
 @Dao
 interface CategoryDao {
-    @Query("SELECT * FROM categories ORDER BY name ASC")
+    @Query("SELECT * FROM categories ORDER BY id ASC")
     suspend fun getAllCategories(): List<CategoryEntity>
 
     @Query("SELECT * FROM categories WHERE id = :id")
