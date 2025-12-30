@@ -1,5 +1,6 @@
 package com.universitaskuningan.katalog_gitar.adapter
 
+import android.graphics.BitmapFactory
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -8,6 +9,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.universitaskuningan.katalog_gitar.R
 import com.universitaskuningan.katalog_gitar.data.GuitarEntity
+import java.io.File
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -27,9 +29,21 @@ class GuitarAdapter(
             val formatter = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
             tvGuitarPrice.text = formatter.format(guitar.price)
 
-            // Load image from internal storage or resource
-            // For now using placeholder as requested in previous turns or default behavior
-            ivGuitar.setImageResource(R.drawable.ic_logo)
+            // Load image from internal storage path
+            try {
+                val imgFile = File(guitar.image)
+                if (imgFile.exists()) {
+                    val bitmap = BitmapFactory.decodeFile(imgFile.absolutePath)
+                    ivGuitar.setImageBitmap(bitmap)
+                } else {
+                    // Fallback to placeholder if file not found
+                    ivGuitar.setImageResource(R.drawable.ic_logo)
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                // Fallback to placeholder on error
+                ivGuitar.setImageResource(R.drawable.ic_logo)
+            }
         }
     }
 

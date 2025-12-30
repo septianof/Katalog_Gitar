@@ -13,4 +13,10 @@
         <item name="postSplashScreenTheme">@style/Theme.KatalogGitar</item>
     </style>
 
+    <!-- Rounded corner untuk gambar gitar -->
+    <style name="RoundedImageView">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">10dp</item>
+    </style>
+
 </resources>

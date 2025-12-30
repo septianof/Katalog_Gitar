@@ -60,14 +60,14 @@ abstract class AppDatabase : RoomDatabase() {
 
                             // Seed guitars default (8 guitars)
                             try {
-                                val guitar1Path = copyAssetToInternalStorage(context, "seed_images/guitar_1.jpg", "seed_guitar_1.jpg")
-                                val guitar2Path = copyAssetToInternalStorage(context, "seed_images/guitar_2.jpg", "seed_guitar_2.jpg")
-                                val guitar3Path = copyAssetToInternalStorage(context, "seed_images/guitar_3.jpg", "seed_guitar_3.jpg")
-                                val guitar4Path = copyAssetToInternalStorage(context, "seed_images/guitar_4.jpg", "seed_guitar_4.jpg")
-                                val guitar5Path = copyAssetToInternalStorage(context, "seed_images/guitar_5.jpg", "seed_guitar_5.jpg")
-                                val guitar6Path = copyAssetToInternalStorage(context, "seed_images/guitar_6.jpg", "seed_guitar_6.jpg")
-                                val guitar7Path = copyAssetToInternalStorage(context, "seed_images/guitar_7.jpg", "seed_guitar_7.jpg")
-                                val guitar8Path = copyAssetToInternalStorage(context, "seed_images/guitar_8.jpg", "seed_guitar_8.jpg")
+                                val guitar1Path = copyAssetToInternalStorage(context, "seed_images/guitar_1.png", "seed_guitar_1.png")
+                                val guitar2Path = copyAssetToInternalStorage(context, "seed_images/guitar_2.png", "seed_guitar_2.png")
+                                val guitar3Path = copyAssetToInternalStorage(context, "seed_images/guitar_3.png", "seed_guitar_3.png")
+                                val guitar4Path = copyAssetToInternalStorage(context, "seed_images/guitar_4.png", "seed_guitar_4.png")
+                                val guitar5Path = copyAssetToInternalStorage(context, "seed_images/guitar_5.png", "seed_guitar_5.png")
+                                val guitar6Path = copyAssetToInternalStorage(context, "seed_images/guitar_6.png", "seed_guitar_6.png")
+                                val guitar7Path = copyAssetToInternalStorage(context, "seed_images/guitar_7.png", "seed_guitar_7.png")
+                                val guitar8Path = copyAssetToInternalStorage(context, "seed_images/guitar_8.png", "seed_guitar_8.png")
 
                                 database.guitarDao().insertGuitars(
                                     listOf(
