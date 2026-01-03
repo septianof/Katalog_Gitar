@@ -14,7 +14,8 @@ import java.text.NumberFormat
 import java.util.Locale
 
 class GuitarAdapter(
-    private var guitars: List<GuitarEntity>
+    private var guitars: List<GuitarEntity>,
+    private val onItemClick: (GuitarEntity) -> Unit
 ) : RecyclerView.Adapter<GuitarAdapter.GuitarViewHolder>() {
 
     inner class GuitarViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -43,6 +44,11 @@ class GuitarAdapter(
                 e.printStackTrace()
                 // Fallback to placeholder on error
                 ivGuitar.setImageResource(R.drawable.ic_logo)
+            }
+
+            // Set click listener
+            itemView.setOnClickListener {
+                onItemClick(guitar)
             }
         }
     }

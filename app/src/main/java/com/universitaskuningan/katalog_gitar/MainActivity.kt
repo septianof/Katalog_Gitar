@@ -1,6 +1,7 @@
 package com.universitaskuningan.katalog_gitar
 
 import android.os.Bundle
+import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -12,6 +13,8 @@ import com.universitaskuningan.katalog_gitar.fragments.KategoriFragment
 import com.universitaskuningan.katalog_gitar.fragments.ProfilFragment
 
 class MainActivity : AppCompatActivity() {
+    private lateinit var bottomNav: BottomNavigationView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -30,7 +33,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         // Setup Bottom Navigation
-        val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_navigation)
+        bottomNav = findViewById<BottomNavigationView>(R.id.bottom_navigation)
         bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_beranda -> {
@@ -60,6 +63,34 @@ class MainActivity : AppCompatActivity() {
                 else -> false
             }
         }
+
+        // Listen for fragment backstack changes
+        supportFragmentManager.addOnBackStackChangedListener {
+            updateBottomNavVisibility()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Update bottom nav visibility after configuration changes (like dark/light mode)
+        updateBottomNavVisibility()
+    }
+
+    private fun updateBottomNavVisibility() {
+        // Hide bottom nav if there's something in the backstack (e.g., DetailGuitarFragment)
+        bottomNav.visibility = if (supportFragmentManager.backStackEntryCount > 0) {
+            View.GONE
+        } else {
+            View.VISIBLE
+        }
+    }
+
+    fun hideBottomNav() {
+        bottomNav.visibility = View.GONE
+    }
+
+    fun showBottomNav() {
+        bottomNav.visibility = View.VISIBLE
     }
 }
 

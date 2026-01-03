@@ -53,7 +53,14 @@ class KatalogFragment : Fragment() {
     private fun setupRecyclerViews() {
         // Setup Guitar RecyclerView
         rvGuitars.layoutManager = GridLayoutManager(context, 2)
-        guitarAdapter = GuitarAdapter(listOf())
+        guitarAdapter = GuitarAdapter(listOf()) { guitar ->
+            // Navigate to DetailGuitarFragment
+            val detailFragment = DetailGuitarFragment.newInstance(guitar.id)
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, detailFragment)
+                .addToBackStack(null)
+                .commit()
+        }
         rvGuitars.adapter = guitarAdapter
 
         // Setup Category RecyclerView
