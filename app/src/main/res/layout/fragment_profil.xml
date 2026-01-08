@@ -161,50 +161,7 @@
                 app:tint="@color/text_secondary" />
         </LinearLayout>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#205A677D"
-            android:layout_marginVertical="4dp"/>
 
-        <!-- Kelola Admin -->
-        <LinearLayout
-            android:id="@+id/btnManageAdmin"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingVertical="12dp">
-
-            <FrameLayout
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_input_normal">
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_profile"
-                    app:tint="@color/accent" />
-            </FrameLayout>
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_weight="1"
-                android:text="Kelola Admin"
-                android:textColor="@color/text_primary"
-                android:textSize="16sp" />
-
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:src="@drawable/ic_back"
-                android:rotation="180"
-                app:tint="@color/text_secondary" />
-        </LinearLayout>
 
     </LinearLayout>
 
