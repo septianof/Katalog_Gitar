@@ -41,5 +41,8 @@ class GuitarRepository(private val guitarDao: GuitarDao) {
     suspend fun getGuitarCountByCategory(categoryId: Int): Int {
         return guitarDao.getGuitarCountByCategory(categoryId)
     }
-}
 
+    suspend fun getRecentGuitars(limit: Int): List<GuitarEntity> {
+        return guitarDao.getRecentGuitars(limit)
+    }
+}

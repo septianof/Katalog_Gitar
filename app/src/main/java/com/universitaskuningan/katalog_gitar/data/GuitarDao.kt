@@ -38,5 +38,7 @@ interface GuitarDao {
 
     @Query("SELECT COUNT(*) FROM guitars WHERE categoryId = :categoryId")
     suspend fun getGuitarCountByCategory(categoryId: Int): Int
-}
 
+    @Query("SELECT * FROM guitars ORDER BY id DESC LIMIT :limit")
+    suspend fun getRecentGuitars(limit: Int): List<GuitarEntity>
+}
