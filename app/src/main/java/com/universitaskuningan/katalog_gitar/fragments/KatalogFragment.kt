@@ -72,7 +72,10 @@ class KatalogFragment : Fragment() {
         loadRecentSearches()
 
         fabAdd.setOnClickListener {
-            Toast.makeText(context, "Fitur Tambah Gitar akan segera hadir!", Toast.LENGTH_SHORT).show()
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, TambahGitarFragment())
+                .addToBackStack(null)
+                .commit()
         }
     }
 
