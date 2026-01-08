@@ -4,6 +4,10 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -14,6 +18,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.universitaskuningan.katalog_gitar.R
 import com.universitaskuningan.katalog_gitar.adapter.CategoryAdapter
 import com.universitaskuningan.katalog_gitar.adapter.GuitarAdapter
+import com.universitaskuningan.katalog_gitar.adapter.RecentSearchAdapter
 import com.universitaskuningan.katalog_gitar.data.AppDatabase
 import com.universitaskuningan.katalog_gitar.data.CategoryEntity
 import com.universitaskuningan.katalog_gitar.data.GuitarEntity
@@ -27,6 +32,16 @@ class KatalogFragment : Fragment() {
     private lateinit var categoryAdapter: CategoryAdapter
     private lateinit var guitarAdapter: GuitarAdapter
     private var allGuitars: List<GuitarEntity> = listOf()
+
+    // Search Layout Components
+    private lateinit var layoutSearchOverlay: View
+    private lateinit var etSearch: EditText
+    private lateinit var tvCancelSearch: TextView
+    private lateinit var ivSearch: ImageView
+    private lateinit var rvRecentSearches: RecyclerView
+    private lateinit var recentSearchAdapter: RecentSearchAdapter
+    private val recentSearches = mutableListOf("Fender Stratocaster", "Gibson Lespaul", "Ibanez RG550")
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -42,12 +57,88 @@ class KatalogFragment : Fragment() {
         rvGuitars = view.findViewById(R.id.rvGuitars)
         fabAdd = view.findViewById(R.id.fabAdd)
 
+        // Bind Search Components
+        layoutSearchOverlay = view.findViewById(R.id.layoutSearchOverlay)
+        etSearch = view.findViewById(R.id.etSearch)
+        tvCancelSearch = view.findViewById(R.id.tvCancelSearch)
+        ivSearch = view.findViewById(R.id.ivSearch)
+        rvRecentSearches = view.findViewById(R.id.rvRecentSearches)
+
         setupRecyclerViews()
+        setupSearch()
         loadData()
 
         fabAdd.setOnClickListener {
             Toast.makeText(context, "Fitur Tambah Gitar akan segera hadir!", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun setupSearch() {
+        // Open Search Overlay
+        ivSearch.setOnClickListener {
+            layoutSearchOverlay.visibility = View.VISIBLE
+            fabAdd.visibility = View.GONE
+            etSearch.requestFocus()
+            // Optionally show keyboard here
+        }
+
+        // Close Search Overlay (Cancel)
+        tvCancelSearch.setOnClickListener {
+            hideSearchOverlay()
+            // Reset filter if desired, or keep current state.
+            // For now let's just close overlay.
+             etSearch.text.clear()
+             filterGuitars(CategoryEntity(0, "Semua")) // Reset to all
+        }
+
+        // Handle Search Input (IME Action)
+        etSearch.setOnEditorActionListener { v, actionId, event ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                performSearch(v.text.toString())
+                true
+            } else {
+                false
+            }
+        }
+
+        // Setup Recent Searches
+        rvRecentSearches.layoutManager = LinearLayoutManager(context)
+        recentSearchAdapter = RecentSearchAdapter(
+            recentSearches,
+            onSearchClicked = { query ->
+                etSearch.setText(query)
+                performSearch(query)
+            },
+            onDeleteClicked = { query ->
+                recentSearches.remove(query)
+                recentSearchAdapter.updateData(recentSearches)
+            }
+        )
+        rvRecentSearches.adapter = recentSearchAdapter
+    }
+
+    private fun hideSearchOverlay() {
+        layoutSearchOverlay.visibility = View.GONE
+        fabAdd.visibility = View.VISIBLE
+        // Hide keyboard here if needed
+    }
+
+    private fun performSearch(query: String) {
+        if (query.isEmpty()) {
+            guitarAdapter.updateData(allGuitars)
+        } else {
+            val filteredList = allGuitars.filter {
+                it.name.contains(query, ignoreCase = true)
+            }
+            guitarAdapter.updateData(filteredList)
+
+            // Add to recent if not exists
+            if (!recentSearches.contains(query)) {
+                recentSearches.add(0, query)
+                recentSearchAdapter.updateData(recentSearches)
+            }
+        }
+        hideSearchOverlay()
     }
 
     private fun setupRecyclerViews() {
