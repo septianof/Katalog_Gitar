@@ -35,6 +35,7 @@ class ProfilFragment : Fragment() {
         val tvRole = view.findViewById<TextView>(R.id.tvProfileRole)
         val ivAvatar = view.findViewById<ImageView>(R.id.ivPorfilAvatar)
         val btnLogout = view.findViewById<View>(R.id.btnLogout)
+        val btnEditProfile = view.findViewById<View>(R.id.btnEditProfile)
 
         // Set Data
         tvName.text = session.getName() ?: "Pengguna"
@@ -52,6 +53,14 @@ class ProfilFragment : Fragment() {
             }
         } else {
             ivAvatar.setImageResource(R.drawable.ic_profile)
+        }
+
+        // Edit Profile Navigation
+        btnEditProfile.setOnClickListener {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, EditProfilFragment())
+                .addToBackStack(null)
+                .commit()
         }
 
         // Logout

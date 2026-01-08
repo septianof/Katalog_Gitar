@@ -6,8 +6,16 @@ class UserRepository(private val userDao: UserDao) {
         return userDao.getUserByUsername(username)
     }
 
+    suspend fun getUserById(id: Int): UserEntity? {
+        return userDao.getUserById(id)
+    }
+
     suspend fun insertUser(user: UserEntity) {
         userDao.insertUser(user)
+    }
+
+    suspend fun updateUser(user: UserEntity) {
+        userDao.updateUser(user)
     }
 
     suspend fun getUserCount(): Int {
@@ -23,4 +31,3 @@ class UserRepository(private val userDao: UserDao) {
         }
     }
 }
-
