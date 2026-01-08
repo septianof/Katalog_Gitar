@@ -36,6 +36,7 @@ class ProfilFragment : Fragment() {
         val ivAvatar = view.findViewById<ImageView>(R.id.ivPorfilAvatar)
         val btnLogout = view.findViewById<View>(R.id.btnLogout)
         val btnEditProfile = view.findViewById<View>(R.id.btnEditProfile)
+        val btnChangePassword = view.findViewById<View>(R.id.btnChangePassword)
 
         // Set Data
         tvName.text = session.getName() ?: "Pengguna"
@@ -59,6 +60,14 @@ class ProfilFragment : Fragment() {
         btnEditProfile.setOnClickListener {
             parentFragmentManager.beginTransaction()
                 .replace(R.id.fragment_container, EditProfilFragment())
+                .addToBackStack(null)
+                .commit()
+        }
+
+        // Change Password Navigation
+        btnChangePassword.setOnClickListener {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, UbahPasswordFragment())
                 .addToBackStack(null)
                 .commit()
         }
