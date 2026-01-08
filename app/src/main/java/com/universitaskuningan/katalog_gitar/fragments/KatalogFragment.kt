@@ -39,8 +39,9 @@ class KatalogFragment : Fragment() {
     private lateinit var tvCancelSearch: TextView
     private lateinit var ivSearch: ImageView
     private lateinit var rvRecentSearches: RecyclerView
+    private lateinit var tvEmptyState: TextView
     private lateinit var recentSearchAdapter: RecentSearchAdapter
-    private val recentSearches = mutableListOf("Fender Stratocaster", "Gibson Lespaul", "Ibanez RG550")
+    private val recentSearches = mutableListOf<String>()
 
 
     override fun onCreateView(
@@ -63,10 +64,12 @@ class KatalogFragment : Fragment() {
         tvCancelSearch = view.findViewById(R.id.tvCancelSearch)
         ivSearch = view.findViewById(R.id.ivSearch)
         rvRecentSearches = view.findViewById(R.id.rvRecentSearches)
+        tvEmptyState = view.findViewById(R.id.tvEmptyState)
 
         setupRecyclerViews()
         setupSearch()
         loadData()
+        loadRecentSearches()
 
         fabAdd.setOnClickListener {
             Toast.makeText(context, "Fitur Tambah Gitar akan segera hadir!", Toast.LENGTH_SHORT).show()
@@ -79,16 +82,14 @@ class KatalogFragment : Fragment() {
             layoutSearchOverlay.visibility = View.VISIBLE
             fabAdd.visibility = View.GONE
             etSearch.requestFocus()
-            // Optionally show keyboard here
+            tvEmptyState.visibility = View.GONE
         }
 
         // Close Search Overlay (Cancel)
         tvCancelSearch.setOnClickListener {
             hideSearchOverlay()
-            // Reset filter if desired, or keep current state.
-            // For now let's just close overlay.
-             etSearch.text.clear()
-             filterGuitars(CategoryEntity(0, "Semua")) // Reset to all
+            etSearch.text.clear()
+            filterGuitars(CategoryEntity(0, "Semua")) // Reset to all
         }
 
         // Handle Search Input (IME Action)
@@ -110,33 +111,85 @@ class KatalogFragment : Fragment() {
                 performSearch(query)
             },
             onDeleteClicked = { query ->
-                recentSearches.remove(query)
-                recentSearchAdapter.updateData(recentSearches)
+                deleteSearchHistory(query)
             }
         )
         rvRecentSearches.adapter = recentSearchAdapter
     }
 
+    private fun loadRecentSearches() {
+        val sharedPreferences = requireContext().getSharedPreferences("search_history", android.content.Context.MODE_PRIVATE)
+
+        lifecycleScope.launch {
+            // Load dari SharedPreferences
+            val savedSearches = sharedPreferences.getString("searches", "") ?: ""
+            if (savedSearches.isNotEmpty()) {
+                recentSearches.clear()
+                recentSearches.addAll(savedSearches.split("|").filter { it.isNotEmpty() }.take(10))
+                recentSearchAdapter.updateData(recentSearches)
+            }
+        }
+    }
+
+    private fun saveSearchHistory(query: String) {
+        val sharedPreferences = requireContext().getSharedPreferences("search_history", android.content.Context.MODE_PRIVATE)
+
+        // Remove if exists, add to front
+        if (recentSearches.contains(query)) {
+            recentSearches.remove(query)
+        }
+        recentSearches.add(0, query)
+
+        // Keep only 10 most recent
+        if (recentSearches.size > 10) {
+            recentSearches.removeAt(recentSearches.size - 1)
+        }
+
+        // Save to SharedPreferences
+        val editor = sharedPreferences.edit()
+        editor.putString("searches", recentSearches.joinToString("|"))
+        editor.apply()
+
+        recentSearchAdapter.updateData(recentSearches)
+    }
+
+    private fun deleteSearchHistory(query: String) {
+        recentSearches.remove(query)
+
+        val sharedPreferences = requireContext().getSharedPreferences("search_history", android.content.Context.MODE_PRIVATE)
+        val editor = sharedPreferences.edit()
+        editor.putString("searches", recentSearches.joinToString("|"))
+        editor.apply()
+
+        recentSearchAdapter.updateData(recentSearches)
+    }
+
     private fun hideSearchOverlay() {
         layoutSearchOverlay.visibility = View.GONE
         fabAdd.visibility = View.VISIBLE
-        // Hide keyboard here if needed
+        tvEmptyState.visibility = View.GONE
     }
 
     private fun performSearch(query: String) {
         if (query.isEmpty()) {
             guitarAdapter.updateData(allGuitars)
+            tvEmptyState.visibility = View.GONE
         } else {
             val filteredList = allGuitars.filter {
                 it.name.contains(query, ignoreCase = true)
             }
-            guitarAdapter.updateData(filteredList)
 
-            // Add to recent if not exists
-            if (!recentSearches.contains(query)) {
-                recentSearches.add(0, query)
-                recentSearchAdapter.updateData(recentSearches)
+            if (filteredList.isEmpty()) {
+                // Show empty state
+                tvEmptyState.visibility = View.VISIBLE
+                guitarAdapter.updateData(emptyList())
+            } else {
+                tvEmptyState.visibility = View.GONE
+                guitarAdapter.updateData(filteredList)
             }
+
+            // Save search history
+            saveSearchHistory(query)
         }
         hideSearchOverlay()
     }
@@ -187,5 +240,7 @@ class KatalogFragment : Fragment() {
             val filteredList = allGuitars.filter { it.categoryId == category.id }
             guitarAdapter.updateData(filteredList)
         }
+        tvEmptyState.visibility = View.GONE
     }
 }
+

@@ -12,36 +12,40 @@ class RecentSearchAdapter(
     private var searches: List<String>,
     private val onSearchClicked: (String) -> Unit,
     private val onDeleteClicked: (String) -> Unit
-) : RecyclerView.Adapter<RecentSearchAdapter.ViewHolder>() {
+) : RecyclerView.Adapter<RecentSearchAdapter.RecentSearchViewHolder>() {
 
-    class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val tvSearchQuery: TextView = view.findViewById(R.id.tvSearchQuery)
-        val ivDelete: ImageView = view.findViewById(R.id.ivDelete)
+    inner class RecentSearchViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val tvSearchQuery: TextView = itemView.findViewById(R.id.tvSearchQuery)
+        val ivDelete: ImageView = itemView.findViewById(R.id.ivDelete)
+
+        fun bind(query: String) {
+            tvSearchQuery.text = query
+
+            itemView.setOnClickListener {
+                onSearchClicked(query)
+            }
+
+            ivDelete.setOnClickListener {
+                onDeleteClicked(query)
+            }
+        }
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecentSearchViewHolder {
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_recent_search, parent, false)
-        return ViewHolder(view)
+        return RecentSearchViewHolder(view)
     }
 
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val query = searches[position]
-        holder.tvSearchQuery.text = query
-
-        holder.itemView.setOnClickListener {
-            onSearchClicked(query)
-        }
-
-        holder.ivDelete.setOnClickListener {
-            onDeleteClicked(query)
-        }
+    override fun onBindViewHolder(holder: RecentSearchViewHolder, position: Int) {
+        holder.bind(searches[position])
     }
 
-    override fun getItemCount() = searches.size
+    override fun getItemCount(): Int = searches.size
 
     fun updateData(newSearches: List<String>) {
         searches = newSearches
         notifyDataSetChanged()
     }
 }
+
