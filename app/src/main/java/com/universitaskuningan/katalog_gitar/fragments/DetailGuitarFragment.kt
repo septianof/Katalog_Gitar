@@ -5,10 +5,12 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -71,9 +73,50 @@ class DetailGuitarFragment : Fragment() {
                 .commit()
         }
 
-        // Delete button (belum diimplementasi)
+        // Delete button
         btnDelete.setOnClickListener {
-            Toast.makeText(requireContext(), "Fitur hapus akan segera hadir", Toast.LENGTH_SHORT).show()
+            showDeleteConfirmationDialog()
+        }
+    }
+
+    private fun showDeleteConfirmationDialog() {
+        val dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_delete_confirmation, null)
+        val dialog = AlertDialog.Builder(requireContext())
+            .setView(dialogView)
+            .setCancelable(true)
+            .create()
+
+        // Set background transparent to show rounded corners
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+
+        val btnCancel = dialogView.findViewById<Button>(R.id.btnCancel)
+        val btnConfirmDelete = dialogView.findViewById<Button>(R.id.btnConfirmDelete)
+
+        btnCancel.setOnClickListener {
+            dialog.dismiss()
+        }
+
+        btnConfirmDelete.setOnClickListener {
+            deleteGuitar()
+            dialog.dismiss()
+        }
+
+        dialog.show()
+    }
+
+    private fun deleteGuitar() {
+        lifecycleScope.launch {
+            try {
+                val db = AppDatabase.getDatabase(requireContext())
+                val guitar = db.guitarDao().getGuitarById(guitarId)
+                if (guitar != null) {
+                    db.guitarDao().deleteGuitar(guitar)
+                    Toast.makeText(requireContext(), "Gitar berhasil dihapus", Toast.LENGTH_SHORT).show()
+                    parentFragmentManager.popBackStack()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), "Gagal menghapus gitar: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -218,4 +261,3 @@ class DetailGuitarFragment : Fragment() {
         }
     }
 }
-
