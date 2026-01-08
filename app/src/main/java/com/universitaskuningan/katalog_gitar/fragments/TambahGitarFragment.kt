@@ -42,6 +42,9 @@ class TambahGitarFragment : Fragment() {
     private lateinit var btnBack: ImageView
     private lateinit var btnAddSpec: ImageButton
 
+    private var guitarId: Int = -1
+    private var currentImagePath: String? = null
+    private lateinit var tvTitle: TextView
     private var selectedCategoryId: Int = -1
     private var selectedImageUri: Uri? = null
     private var categoriesList: List<CategoryEntity> = listOf()
@@ -78,15 +81,24 @@ class TambahGitarFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        guitarId = arguments?.getInt("guitar_id", -1) ?: -1
+
         initViews(view)
         setupListeners()
         loadCategories()
 
-        // Add one empty specification row by default
-        addSpecificationRow()
+        if (guitarId != -1) {
+            tvTitle.text = "Edit Gitar"
+            btnSave.text = "Simpan Perubahan"
+            // Data will be loaded in loadCategories after spinner is ready
+        } else {
+            // Add one empty specification row by default for new guitar
+            addSpecificationRow()
+        }
     }
 
     private fun initViews(view: View) {
+        tvTitle = view.findViewById(R.id.tvTitle)
         etGuitarName = view.findViewById(R.id.etGuitarName)
         tvErrorName = view.findViewById(R.id.tvErrorName)
         tvErrorCategory = view.findViewById(R.id.tvErrorCategory)
@@ -202,12 +214,67 @@ class TambahGitarFragment : Fragment() {
 
                 override fun onNothingSelected(parent: AdapterView<*>) {}
             }
+
+            // Load guitar data if in edit mode
+            if (guitarId != -1) {
+                loadGuitarData()
+            }
         }
     }
 
-    private fun addSpecificationRow() {
+    private fun loadGuitarData() {
+        lifecycleScope.launch {
+            val db = AppDatabase.getDatabase(requireContext())
+            val guitar = db.guitarDao().getGuitarById(guitarId)
+
+            if (guitar != null) {
+                etGuitarName.setText(guitar.name)
+                etGuitarPrice.setText(guitar.price.toInt().toString())
+                etDescription.setText(guitar.description)
+
+                // Select Category
+                val categoryIndex = categoriesList.indexOfFirst { it.id == guitar.categoryId }
+                if (categoryIndex != -1) {
+                    spinnerCategory.setSelection(categoryIndex + 1) // +1 because of "Pilih Kategori"
+                }
+
+                // Set Image
+                currentImagePath = guitar.image
+                val imgPath = guitar.image
+                if (imgPath.isNotEmpty()) {
+                    val file = File(imgPath)
+                    if (file.exists()) {
+                        ivUploadedImage.setImageURI(Uri.fromFile(file))
+                        ivUploadedImage.visibility = View.VISIBLE
+                        layoutUploadPlaceholder.visibility = View.GONE
+                    }
+                }
+
+                // Parse Specifications
+                // "Key: Value, Key2: Value2"
+                val specs = guitar.specification.split(", ")
+                layoutSpecificationsContainer.removeAllViews() // Clear default if any
+                for (spec in specs) {
+                    val parts = spec.split(": ")
+                    if (parts.size == 2) {
+                        addSpecificationRow(parts[0], parts[1])
+                    }
+                }
+                if (layoutSpecificationsContainer.childCount == 0) {
+                     addSpecificationRow()
+                }
+            }
+        }
+    }
+
+    private fun addSpecificationRow(key: String = "", value: String = "") {
         val specView = layoutInflater.inflate(R.layout.item_specification_input, layoutSpecificationsContainer, false)
         val btnDelete = specView.findViewById<ImageButton>(R.id.btnDeleteSpec)
+        val etKey = specView.findViewById<EditText>(R.id.etSpecKey)
+        val etValue = specView.findViewById<EditText>(R.id.etSpecValue)
+
+        etKey.setText(key)
+        etValue.setText(value)
 
         btnDelete.setOnClickListener {
             if (layoutSpecificationsContainer.childCount > 1) {
@@ -224,7 +291,7 @@ class TambahGitarFragment : Fragment() {
         var isValid = true
 
         // Validasi Gambar
-        if (selectedImageUri == null) {
+        if (selectedImageUri == null && currentImagePath == null) {
              Toast.makeText(context, "Gambar wajib dipilih!", Toast.LENGTH_SHORT).show()
              return false
         }
@@ -295,13 +362,14 @@ class TambahGitarFragment : Fragment() {
 
         lifecycleScope.launch(Dispatchers.IO) {
             try {
-                // Save image to internal storage
-                var imagePath = ""
+                // Determine image path
+                var imagePath = currentImagePath ?: ""
                 selectedImageUri?.let { uri ->
                     imagePath = copyImageToInternalStorage(uri)
                 }
 
                 val guitar = GuitarEntity(
+                    id = if (guitarId != -1) guitarId else 0,
                     name = name,
                     categoryId = selectedCategoryId,
                     price = price,
@@ -311,11 +379,18 @@ class TambahGitarFragment : Fragment() {
                 )
 
                 val db = AppDatabase.getDatabase(requireContext())
-                db.guitarDao().insertGuitar(guitar)
-
-                withContext(Dispatchers.Main) {
-                    Toast.makeText(context, "Gitar berhasil ditambahkan", Toast.LENGTH_SHORT).show()
-                    parentFragmentManager.popBackStack()
+                if (guitarId != -1) {
+                    db.guitarDao().updateGuitar(guitar)
+                    withContext(Dispatchers.Main) {
+                         Toast.makeText(context, "Gitar berhasil diperbarui", Toast.LENGTH_SHORT).show()
+                         parentFragmentManager.popBackStack()
+                    }
+                } else {
+                    db.guitarDao().insertGuitar(guitar)
+                    withContext(Dispatchers.Main) {
+                         Toast.makeText(context, "Gitar berhasil ditambahkan", Toast.LENGTH_SHORT).show()
+                         parentFragmentManager.popBackStack()
+                    }
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {

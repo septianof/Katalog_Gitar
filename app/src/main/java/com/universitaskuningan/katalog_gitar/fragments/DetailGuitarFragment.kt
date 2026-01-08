@@ -58,9 +58,17 @@ class DetailGuitarFragment : Fragment() {
         // Load guitar data
         loadGuitarDetail(imgGuitar, txtGuitarName, txtGuitarPrice, txtDescription, layoutSpecification)
 
-        // Edit button (belum diimplementasi)
+        // Edit button
         btnEdit.setOnClickListener {
-            Toast.makeText(requireContext(), "Fitur edit akan segera hadir", Toast.LENGTH_SHORT).show()
+            val fragment = TambahGitarFragment()
+            val args = Bundle()
+            args.putInt("guitar_id", guitarId)
+            fragment.arguments = args
+
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, fragment)
+                .addToBackStack(null)
+                .commit()
         }
 
         // Delete button (belum diimplementasi)
